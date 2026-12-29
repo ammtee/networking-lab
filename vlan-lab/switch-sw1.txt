@@ -1,0 +1,52 @@
+! SW1: Cisco 2960 in Packet Tracer
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+service password-encryption
+
+vlan 10
+ name STAFF
+vlan 20
+ name FINANCE
+vlan 30
+ name GUEST
+vlan 99
+ name NATIVE-UNUSED
+
+interface range fa0/1 - 5
+ description Staff desks
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+
+interface range fa0/6 - 10
+ description Finance desks
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+
+interface range fa0/11 - 15
+ description Guest area
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+
+! unused ports: shut and park in an unused VLAN
+interface range fa0/16 - 24
+ switchport mode access
+ switchport access vlan 99
+ shutdown
+
+interface g0/1
+ description Trunk to R1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30
+
+end
+write memory
